@@ -197,20 +197,42 @@ class CertusEngine:
                 return
             need = len(seq.prompt_ids) + seq.max_tokens + 2
             if need > self.cfg.max_len:
+                if len(seq.prompt_ids) + 3 > self.cfg.max_len:
+                    # prompt alone cannot fit: reject cleanly, never kill the loop
+                    self.arrivals.popleft()
+                    seq.text = ""
+                    seq.n_out = 0
+                    seq.finished = True
+                    seq.done_event.set()
+                    with self._lock:
+                        self.metrics["errors"] += 1
+                    continue
                 seq.max_tokens = max(1, self.cfg.max_len - len(seq.prompt_ids) - 2)
                 need = len(seq.prompt_ids) + seq.max_tokens + 2
             blocks = (need + self.bs - 1) // self.bs
-            if len(self.free_blocks) < blocks:
+            if blocks > self.max_blocks or len(self.free_blocks) < blocks:
                 return
             self.arrivals.popleft()
             slot = self.slots.index(None)
-            self._prefill_into(seq, slot)
+            try:
+                self._prefill_into(seq, slot)
+            except Exception:  # noqa: BLE001 — the loop must survive anything
+                for b in seq.alloc or []:
+                    self.free_blocks.append(b)
+                seq.alloc = []
+                seq.text = ""
+                seq.n_out = 0
+                seq.finished = True
+                seq.done_event.set()
+                with self._lock:
+                    self.metrics["errors"] += 1
 
     def _prefill_into(self, seq: SeqState, slot: int):
         ids = torch.tensor(seq.prompt_ids, dtype=torch.long, device=self.model.device)
         T = ids.shape[0]
         blocks = (T + seq.max_tokens + 2 + self.bs - 1) // self.bs
         allocated = [self.free_blocks.popleft() for _ in range(blocks)]
+        seq.alloc = allocated
         row = torch.tensor(allocated, dtype=torch.int32, device=self.model.device)
         self.block_table[slot, :blocks] = row
         pos_all = torch.arange(T, device=self.model.device)

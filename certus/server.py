@@ -56,7 +56,10 @@ def create_app(engine) -> FastAPI:
 
     @app.get("/health")
     async def health():
-        return {"ok": True, "version": __version__, "stats": engine.stats()}
+        alive = engine.thread.is_alive()
+        return JSONResponse(
+            {"ok": alive, "version": __version__, "stats": engine.stats()},
+            status_code=200 if alive else 503)
 
     @app.get("/metrics")
     async def metrics():

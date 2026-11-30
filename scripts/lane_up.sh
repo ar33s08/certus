@@ -48,7 +48,7 @@ launch() { # attempts timeout port name -- docker_args...
   for i in $(seq 1 "$attempts"); do
     docker rm -f "$name" >/dev/null 2>&1
     gpu_calm || echo "WARN: launching under contention (attempt $i)"
-    docker run -d --rm --name "$name" "$@" >/dev/null
+    docker run -d --name "$name" "$@" >/dev/null
     if wait_health "$port" "$tmo" "$name"; then return 0; fi
     docker logs "$name" > "$HOME/certus/logs/lane_${name#certus_lane_}.lastfail.log" 2>&1 || true
     docker rm -f "$name" >/dev/null 2>&1
@@ -69,16 +69,20 @@ case "${1:-}" in
         --max-seqs 8 --max-len 3072 --port 18400 ${CERTUS_DTYPE:+--dtype $CERTUS_DTYPE}
     ;;
   vllm)
-    launch 6 200 18401 certus_lane_vllm -- \
+    mkdir -p "$HOME/certus/vllm-cache"
+    launch 8 200 18401 certus_lane_vllm -- \
       --gpus all --network host --restart no --shm-size=4g -v "$MODELS":/models:ro \
+      -v "$HOME/certus/vllm-cache:/root/.cache/vllm" \
       "$IMG_VLLM" \
       --model "$MODEL_PATH" --served-model-name qwen3-4b --port 18401 \
       --max-model-len 3072 --gpu-memory-utilization 0.12 --max-num-seqs 8 \
-      --disable-log-requests ${VLLM_QUANT:+--quantization $VLLM_QUANT}
+      ${VLLM_QUANT:+--quantization $VLLM_QUANT}
     ;;
   sglang)
-    launch 6 200 18402 certus_lane_sglang -- \
+    mkdir -p "$HOME/certus/sgl-cache"
+    launch 8 200 18402 certus_lane_sglang -- \
       --gpus all --network host --restart no --shm-size=4g -v "$MODELS":/models:ro \
+      -v "$HOME/certus/sgl-cache:/root/.cache" \
       --entrypoint python3 "$IMG_SGL" \
       -m sglang.launch_server --model-path "$MODEL_PATH" --host 0.0.0.0 \
       --port 18402 --mem-fraction-static 0.12 --max-running-requests 8 \

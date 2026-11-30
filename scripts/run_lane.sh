@@ -31,7 +31,7 @@ wait_mem() { # min_gb timeout_s
 }
 
 ( while true; do
-    nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits
+    nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | head -1
     sleep 5
   done ) > "$RESULTS/util_${LANE}.csv" 2>/dev/null &
 SAMP=$!
