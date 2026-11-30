@@ -1,0 +1,418 @@
+{
+ "lane": "certus-c1-a2",
+ "base_url": "http://127.0.0.1:18400",
+ "model": "certus",
+ "suite_sha256": "985c13df5bfb6b453318604d33bd99a959722a18ef19840f26ff84893a06b29f",
+ "concurrency": 1,
+ "repeats": 2,
+ "started": "2026-11-30T05:50:08",
+ "errors": [
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  }
+ ],
+ "aggregate": {
+  "decode_tps": {
+   "median": 19.675,
+   "mean": 19.675,
+   "p95": 20.56,
+   "min": 18.79,
+   "max": 20.56,
+   "n": 2
+  },
+  "ttft_s": {
+   "median": 0.183,
+   "mean": 0.183,
+   "p95": 0.3099,
+   "min": 0.0565,
+   "max": 0.3099,
+   "n": 2
+  },
+  "wall_s": {
+   "median": 8.623,
+   "mean": 8.623,
+   "p95": 12.615,
+   "min": 4.63,
+   "max": 12.615,
+   "n": 2
+  }
+ },
+ "by_cat": {
+  "chat": {
+   "decode_tps": {
+    "median": 19.675,
+    "mean": 19.675,
+    "p95": 20.56,
+    "min": 18.79,
+    "max": 20.56,
+    "n": 2
+   },
+   "ttft_s": {
+    "median": 0.183,
+    "mean": 0.183,
+    "p95": 0.3099,
+    "min": 0.0565,
+    "max": 0.3099,
+    "n": 2
+   }
+  }
+ },
+ "aggregate_tokens_per_s_total": 19.72,
+ "requests": [
+  {
+   "id": "chat-0#r0",
+   "cat": "chat",
+   "ttft_s": 0.3099,
+   "decode_tps": 20.56,
+   "completion_tokens": 254,
+   "tokens_src": "chunks",
+   "wall_s": 12.615,
+   "text_sha256": "fa53fedeb4e17c5434d976042981234842b68542e101b6c9857c4cec660a1ba1",
+   "text_len": 1114
+  },
+  {
+   "id": "chat-1#r0",
+   "cat": "chat",
+   "ttft_s": 0.0565,
+   "decode_tps": 18.79,
+   "completion_tokens": 86,
+   "tokens_src": "chunks",
+   "wall_s": 4.63,
+   "text_sha256": "e03ae28fd798e3647ea35a15b1c85d6248db6c7ec49fd36edfd8b940e797ddf1",
+   "text_len": 392
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "id": "?",
+   "error": "<urlopen error [Errno 111] Connection refused>"
+  }
+ ]
+}

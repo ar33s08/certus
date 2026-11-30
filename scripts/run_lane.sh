@@ -8,6 +8,7 @@ RESULTS=$HOME/certus/results
 SUITE=$HOME/certus/bench/suite-v2.jsonl
 mkdir -p "$RESULTS"
 
+LBL=${LBL_PREFIX:-$LANE}
 case "$LANE" in
   certus) PORT=18400; MODEL=certus ;;
   vllm)   PORT=18401; MODEL=qwen3-4b ;;
@@ -30,10 +31,25 @@ wait_mem() { # min_gb timeout_s
   return 1
 }
 
+gpu_calm() { # timeout_s min_avail_gb — wait for a quiet window on the shared GPU
+  local end=$((SECONDS + ${1:-240}))
+  while [ $SECONDS -lt $end ]; do
+    local util av
+    util=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | head -1)
+    av=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
+    if [ "${util:-100}" -lt 15 ] && [ "${av:-0}" -ge "${2:-5}" ]; then
+      sleep 3
+      return 0
+    fi
+    sleep 10
+  done
+  return 1
+}
+
 ( while true; do
     nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | head -1
     sleep 5
-  done ) > "$RESULTS/util_${LANE}.csv" 2>/dev/null &
+  done ) > "$RESULTS/util_${LBL}.csv" 2>/dev/null &
 SAMP=$!
 
 wait_mem 3 600 || echo "WARN: starting lane with <3GB free"
@@ -43,10 +59,11 @@ bench() { # cond extra_args...
   local cond=$1; shift
   local attempt out errs total
   for attempt in 1 2 3; do
-    out="$RESULTS/${LANE}_${cond}.json"
+    gpu_calm 240 5 || echo "WARN: bench attempt under contention"
+    out="$RESULTS/${LBL}_${cond}.json"
     python3 "$HOME/certus/scripts/bench_lane.py" \
       --base-url "http://127.0.0.1:$PORT" --model "$MODEL" --suite "$SUITE" \
-      --label "$LANE-$cond-a$attempt" --out "$out" "$@"
+      --label "$LBL-$cond-a$attempt" --out "$out" "$@"
     total=$(python3 -c "import json;d=json.load(open('$out'));print(len(d['requests']))")
     errs=$(python3 -c "import json;d=json.load(open('$out'));print(len(d['errors']))")
     if [ "$total" -gt 0 ] && [ $((errs * 4)) -lt "$total" ]; then
@@ -64,9 +81,9 @@ bench() { # cond extra_args...
 bench c1 --concurrency 1 --repeats 2
 bench c8 --concurrency 8 --repeats 1
 
-curl -s "http://127.0.0.1:$PORT/metrics" > "$RESULTS/metrics_${LANE}.json" 2>/dev/null \
-  || curl -s "http://127.0.0.1:$PORT/get_server_info" > "$RESULTS/metrics_${LANE}.json" 2>/dev/null \
-  || echo '{}' > "$RESULTS/metrics_${LANE}.json"
+curl -s "http://127.0.0.1:$PORT/metrics" > "$RESULTS/metrics_${LBL}.json" 2>/dev/null \
+  || curl -s "http://127.0.0.1:$PORT/get_server_info" > "$RESULTS/metrics_${LBL}.json" 2>/dev/null \
+  || echo '{}' > "$RESULTS/metrics_${LBL}.json"
 
 docker logs "certus_lane_$LANE" > "$HOME/certus/logs/lane_${LANE}.log" 2>&1 || true
 bash "$HOME/certus/scripts/lane_up.sh" down "$LANE"

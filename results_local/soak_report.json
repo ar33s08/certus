@@ -1,0 +1,18 @@
+{
+ "rounds": 68,
+ "ok_rounds": 68,
+ "final_metrics": {
+  "prompts": 1012,
+  "tokens_out": 234784,
+  "steps": 58696,
+  "boot_s": 1.8651821380481124,
+  "errors": 276,
+  "active": 0,
+  "queued": 0,
+  "free_blocks": 287,
+  "gpu_alloc_gb": 2.35,
+  "gpu_reserved_gb": 2.54,
+  "fp8": false,
+  "uptime_s": 1169.9
+ }
+}

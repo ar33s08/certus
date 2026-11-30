@@ -76,7 +76,7 @@ case "${1:-}" in
       "$IMG_VLLM" \
       --model "$MODEL_PATH" --served-model-name qwen3-4b --port 18401 \
       --max-model-len 3072 --gpu-memory-utilization 0.12 --max-num-seqs 8 \
-      ${VLLM_QUANT:+--quantization $VLLM_QUANT}
+      ${VLLM_EAGER:+--enforce-eager} ${VLLM_QUANT:+--quantization $VLLM_QUANT}
     ;;
   sglang)
     mkdir -p "$HOME/certus/sgl-cache"

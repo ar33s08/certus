@@ -26,13 +26,17 @@ pass() { # lane -> 0 if both c1/c8 valid
 
 while [ $SECONDS -lt $DEADLINE ]; do
   remaining=""
-  for lane in vllm sglang; do
+  for lane in certus vllm-eager sglang; do
     pass "$lane" || remaining="$remaining $lane"
   done
   [ -z "$remaining" ] && { echo "ALL_VALID"; break; }
   for lane in $remaining; do
     echo "=== $(date +%H:%M) attempting $lane"
-    bash "$HOME/certus/scripts/run_lane.sh" "$lane" 2>&1 | tail -25
+    case "$lane" in
+      vllm-eager) LANE_ARG=vllm; export VLLM_EAGER=1 LBL_PREFIX=vllm-eager ;;
+      *) LANE_ARG="$lane"; unset VLLM_EAGER LBL_PREFIX ;;
+    esac
+    bash "$HOME/certus/scripts/run_lane.sh" "$LANE_ARG" 2>&1 | tail -25
   done
 done
 echo "=== daemon done $(date +%H:%M) remaining:${remaining:-none}"

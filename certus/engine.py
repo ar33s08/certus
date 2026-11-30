@@ -205,7 +205,8 @@ class CertusEngine:
                     seq.finished = True
                     seq.done_event.set()
                     with self._lock:
-                        self.metrics["errors"] += 1
+                        self.metrics["rejected"] = \
+                            self.metrics.get("rejected", 0) + 1
                     continue
                 seq.max_tokens = max(1, self.cfg.max_len - len(seq.prompt_ids) - 2)
                 need = len(seq.prompt_ids) + seq.max_tokens + 2

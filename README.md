@@ -84,6 +84,15 @@ into another sequence's live block. Fixed by reserving physical block 0 as a
 null block: every idle row's table points there, so garbage writes land on
 dead space.
 
+**The over-length admission crash.** The 40-minute soak (22-prompt mixed
+suite at concurrency 4) eventually fired a prompt whose *prompt alone* was
+longer than `max_len`. The admission clamp floored `max_tokens` at 1,
+computed 37 blocks for a 32-wide block table, and the exception killed the
+background GPU thread — every subsequent request hung. A single hostile
+request taking down the engine. Fixed in three layers: reject (and count)
+sequences that can never fit, reclaim blocks if prefill throws, and make
+`/health` return 503 unless the GPU thread is actually alive.
+
 ## What Certus is not (yet)
 
 - bf16 weights only; an fp8 `torch._scaled_mm` path is probed at load and
