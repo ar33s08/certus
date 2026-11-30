@@ -1,64 +1,12 @@
 {
- "lane": "certus-c1-a2",
+ "lane": "certus-c1-a3",
  "base_url": "http://127.0.0.1:18400",
  "model": "certus",
  "suite_sha256": "985c13df5bfb6b453318604d33bd99a959722a18ef19840f26ff84893a06b29f",
  "concurrency": 1,
  "repeats": 2,
- "started": "2026-11-30T05:50:08",
+ "started": "2026-11-30T07:01:53",
  "errors": [
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
-  {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
-  },
   {
    "id": "?",
    "error": "<urlopen error [Errno 111] Connection refused>"
@@ -178,125 +126,252 @@
  ],
  "aggregate": {
   "decode_tps": {
-   "median": 19.675,
-   "mean": 19.675,
-   "p95": 20.56,
-   "min": 18.79,
-   "max": 20.56,
-   "n": 2
+   "median": 20.64,
+   "mean": 16.267,
+   "p95": 20.95,
+   "min": 10.5,
+   "max": 20.95,
+   "n": 15
   },
   "ttft_s": {
-   "median": 0.183,
-   "mean": 0.183,
-   "p95": 0.3099,
-   "min": 0.0565,
-   "max": 0.3099,
-   "n": 2
+   "median": 0.088,
+   "mean": 0.096,
+   "p95": 0.1293,
+   "min": 0.0495,
+   "max": 0.3009,
+   "n": 15
   },
   "wall_s": {
-   "median": 8.623,
-   "mean": 8.623,
-   "p95": 12.615,
-   "min": 4.63,
-   "max": 12.615,
-   "n": 2
+   "median": 12.393,
+   "mean": 18.71,
+   "p95": 48.071,
+   "min": 5.87,
+   "max": 48.708,
+   "n": 15
   }
  },
  "by_cat": {
   "chat": {
    "decode_tps": {
-    "median": 19.675,
-    "mean": 19.675,
-    "p95": 20.56,
-    "min": 18.79,
-    "max": 20.56,
-    "n": 2
+    "median": 20.855,
+    "mean": 20.84,
+    "p95": 20.95,
+    "min": 20.64,
+    "max": 20.95,
+    "n": 6
    },
    "ttft_s": {
-    "median": 0.183,
-    "mean": 0.183,
-    "p95": 0.3099,
-    "min": 0.0565,
-    "max": 0.3099,
-    "n": 2
+    "median": 0.053,
+    "mean": 0.094,
+    "p95": 0.3009,
+    "min": 0.0495,
+    "max": 0.3009,
+    "n": 6
+   }
+  },
+  "code": {
+   "decode_tps": {
+    "median": 11.0,
+    "mean": 14.108,
+    "p95": 20.83,
+    "min": 10.52,
+    "max": 20.83,
+    "n": 6
+   },
+   "ttft_s": {
+    "median": 0.099,
+    "mean": 0.091,
+    "p95": 0.1293,
+    "min": 0.0518,
+    "max": 0.1293,
+    "n": 6
+   }
+  },
+  "long": {
+   "decode_tps": {
+    "median": 10.55,
+    "mean": 11.44,
+    "p95": 13.27,
+    "min": 10.5,
+    "max": 13.27,
+    "n": 3
+   },
+   "ttft_s": {
+    "median": 0.112,
+    "mean": 0.112,
+    "p95": 0.1151,
+    "min": 0.109,
+    "max": 0.1151,
+    "n": 3
    }
   }
  },
- "aggregate_tokens_per_s_total": 19.72,
+ "aggregate_tokens_per_s_total": 13.64,
  "requests": [
   {
    "id": "chat-0#r0",
    "cat": "chat",
-   "ttft_s": 0.3099,
-   "decode_tps": 20.56,
+   "ttft_s": 0.3009,
+   "decode_tps": 20.64,
    "completion_tokens": 254,
    "tokens_src": "chunks",
-   "wall_s": 12.615,
+   "wall_s": 12.557,
    "text_sha256": "fa53fedeb4e17c5434d976042981234842b68542e101b6c9857c4cec660a1ba1",
    "text_len": 1114
   },
   {
    "id": "chat-1#r0",
    "cat": "chat",
-   "ttft_s": 0.0565,
-   "decode_tps": 18.79,
-   "completion_tokens": 86,
+   "ttft_s": 0.0528,
+   "decode_tps": 20.79,
+   "completion_tokens": 121,
    "tokens_src": "chunks",
-   "wall_s": 4.63,
-   "text_sha256": "e03ae28fd798e3647ea35a15b1c85d6248db6c7ec49fd36edfd8b940e797ddf1",
-   "text_len": 392
+   "wall_s": 5.87,
+   "text_sha256": "d4c663037a4a4bdc7134a749eb38bfaa119fa0d91221f52ccb72b26f4cee04cc",
+   "text_len": 549
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "chat-2#r0",
+   "cat": "chat",
+   "ttft_s": 0.0524,
+   "decode_tps": 20.95,
+   "completion_tokens": 140,
+   "tokens_src": "chunks",
+   "wall_s": 6.734,
+   "text_sha256": "f38b995acb2fb8add86a4967a391f18a14b8abee1c8ec436da6b444dcc4ed400",
+   "text_len": 759
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "chat-3#r0",
+   "cat": "chat",
+   "ttft_s": 0.0535,
+   "decode_tps": 20.84,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 12.288,
+   "text_sha256": "2d57dbac7c4aa552188ed3b1cd1767d21cafa5cb8dc3b1ca2f94557c58276a59",
+   "text_len": 1285
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "chat-4#r0",
+   "cat": "chat",
+   "ttft_s": 0.0532,
+   "decode_tps": 20.87,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 12.269,
+   "text_sha256": "a3fdc6c21ed0af9f14ea43049b085158753dde47e10f1ce46f1b5098937a1e45",
+   "text_len": 1150
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "chat-5#r0",
+   "cat": "chat",
+   "ttft_s": 0.0495,
+   "decode_tps": 20.95,
+   "completion_tokens": 156,
+   "tokens_src": "chunks",
+   "wall_s": 7.494,
+   "text_sha256": "da70d02dcf71d4e8d191233367915ad50a827cdbcb5054680fafd2784bbcafbd",
+   "text_len": 748
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "code-0#r0",
+   "cat": "code",
+   "ttft_s": 0.0518,
+   "decode_tps": 20.83,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 12.295,
+   "text_sha256": "c8b8c9dc90d9db644eaa4600a3dc4363713bf52fe96f4cdde5267e345ccb3877",
+   "text_len": 1061
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "code-1#r0",
+   "cat": "code",
+   "ttft_s": 0.0542,
+   "decode_tps": 20.67,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 12.393,
+   "text_sha256": "d38e52f5375d51a43e4a3453ac21b63960d7bd97d22693ebb64cb69b50b5f53f",
+   "text_len": 1145
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "code-2#r0",
+   "cat": "code",
+   "ttft_s": 0.0877,
+   "decode_tps": 10.82,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 23.659,
+   "text_sha256": "e5c54c105550a7db0e40bb7058956d3dcaf5f7110d4ff9dabf3d62a437dcab95",
+   "text_len": 931
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "code-3#r0",
+   "cat": "code",
+   "ttft_s": 0.1097,
+   "decode_tps": 11.18,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 22.92,
+   "text_sha256": "67baac00afd49522cd401dfdcf74e55a2007e9dc19453952bdd376246503769d",
+   "text_len": 1067
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "code-4#r0",
+   "cat": "code",
+   "ttft_s": 0.1293,
+   "decode_tps": 10.63,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 24.108,
+   "text_sha256": "96f970b974d6099d8a2055d383db67f33c9509c663055ce56f8e421ece3e63ee",
+   "text_len": 956
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "code-5#r0",
+   "cat": "code",
+   "ttft_s": 0.1154,
+   "decode_tps": 10.52,
+   "completion_tokens": 256,
+   "tokens_src": "chunks",
+   "wall_s": 24.35,
+   "text_sha256": "6b6f397f642567cd74b040a427a9133c831e09af31e4f279db1cf38c78460d88",
+   "text_len": 805
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "long-0#r0",
+   "cat": "long",
+   "ttft_s": 0.1151,
+   "decode_tps": 10.5,
+   "completion_tokens": 511,
+   "tokens_src": "chunks",
+   "wall_s": 48.708,
+   "text_sha256": "22804284a0679b7ba449a9ac82ec553e7b4052d1f36b796a5f0056c068a34284",
+   "text_len": 2374
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "long-1#r0",
+   "cat": "long",
+   "ttft_s": 0.109,
+   "decode_tps": 10.55,
+   "completion_tokens": 507,
+   "tokens_src": "chunks",
+   "wall_s": 48.071,
+   "text_sha256": "722d1625e600770ad9888f1e3af7c2bcac6818b7dcf808ff9c1726eebbcee9ca",
+   "text_len": 2263
   },
   {
-   "id": "?",
-   "error": "<urlopen error [Errno 111] Connection refused>"
+   "id": "long-2#r0",
+   "cat": "long",
+   "ttft_s": 0.1123,
+   "decode_tps": 13.27,
+   "completion_tokens": 91,
+   "tokens_src": "chunks",
+   "wall_s": 6.941,
+   "text_sha256": "0cba0f1ced3432a0250cdfcfe077071212fec89865bb9f6ef879bc9c9bf2937e",
+   "text_len": 477
   },
   {
    "id": "?",

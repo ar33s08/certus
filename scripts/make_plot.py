@@ -37,12 +37,23 @@ def main():
     lanes = load(a.results_dir)
 
     names = sorted({k[0] for k in lanes})
+    names = [n for n in names if lanes.get((n, "c1"), (None,))[0]
+             or lanes.get((n, "c8"), (None,))[0]]
+    order_map = {"certus-06b": 0, "vllm-06b": 1, "sglang-06b": 2,
+                 "certus": 3, "vllm-eager": 4, "sglang": 5}
+    names = sorted(names, key=lambda n: (order_map.get(n, 9), n))
     fig, axes = plt.subplots(1, 3, figsize=(12, 4.2))
     plt.rcParams["font.size"] = 9
 
     def vals(name, cond, getter):
         d = lanes.get((name, cond), (None, 0))[0]
-        return getter(d) if d else 0
+        if not d:
+            return 0
+        try:
+            v = getter(d)
+            return v if v else 0
+        except (KeyError, TypeError):
+            return 0
 
     x = range(len(names))
     c1 = [vals(n, "c1", lambda d: d["aggregate"]["decode_tps"]["median"])
@@ -51,6 +62,13 @@ def main():
           for n in names]
     agg = [vals(n, "c8", lambda d: d["aggregate_tokens_per_s_total"])
            for n in names]
+
+    keep = [i for i in range(len(names)) if c1[i] or c8[i] or agg[i]]
+    names = [names[i] for i in keep]
+    c1 = [c1[i] for i in keep]
+    c8 = [c8[i] for i in keep]
+    agg = [agg[i] for i in keep]
+    x = range(len(names))
 
     axes[0].bar(x, c1, color="#4C78A8")
     axes[0].set_title("Decode tok/s — 1 stream")
@@ -64,8 +82,9 @@ def main():
         for i, v in enumerate(series):
             if v:
                 ax.text(i, v, f"{v:g}", ha="center", va="bottom", fontsize=8)
-    fig.suptitle("Certus vs the incumbents — Qwen3-4B-Instruct bf16, "
-                 "NVIDIA GB10 (DGX Spark), shared with production traffic")
+    fig.suptitle("Certus vs the incumbents — Qwen3 (0.6B three-way, 4B "
+                 "Certus), NVIDIA GB10 (DGX Spark), shared with production "
+                 "traffic")
     fig.tight_layout()
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     fig.savefig(a.out, dpi=160)

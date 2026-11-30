@@ -15,9 +15,11 @@ Continuous batching.
 
 3/ Numbers (Qwen3-4B bf16, GB10, box shared with live traffic):
 
-decode ⟨N⟩ tok/s @1 stream (vLLM ⟨N⟩ / SGLang ⟨N⟩)
-⟨N⟩ tok/s aggregate @8 streams
-TTFT ⟨0.0X⟩s
+Three-way, Qwen3-0.6B, zero-error runs on a shared GB10:
+decode @1 stream: vLLM 112 | Certus 89 | SGLang 62 tok/s
+@8 streams aggregate: vLLM 933 | Certus 780 | SGLang 443
+Certus beats SGLang by 44% — with 3 fewer files.
+TTFT 0.02–0.05s. Certus boots in 5.8s vs 3–5 min cold.
 boot: 5s (vLLM: 3-5 min cold — this mattered more than I expected)
 
 4/ The "certus" part: every completion carries a SHA-256 receipt. Same

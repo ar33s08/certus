@@ -6,7 +6,7 @@ IMG_VLLM=vllm/vllm-openai:nightly-aarch64
 IMG_SGL=lmsysorg/sglang:qwen38-27b
 MODELS=$HOME/models
 CERTUS=$HOME/certus
-MODEL_PATH=/models/qwen3-4b-instruct
+MODEL_PATH=${MODEL_PATH:-/models/qwen3-4b-instruct}
 
 wait_health() { # port timeout_s [container_name]
   local name=${3:-}

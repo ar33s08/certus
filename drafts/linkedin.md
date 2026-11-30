@@ -15,12 +15,19 @@ with slot compaction. OpenAI-compatible server. Boots in ~5 seconds.
 The numbers (Qwen3-4B-Instruct bf16, on a GB10 shared with live production
 traffic — contention included, not hidden):
 
-• ⟨N⟩ tok/s single-stream decode (vLLM: ⟨N⟩, SGLang: ⟨N⟩)
-• ⟨N⟩ tok/s aggregate at 8 concurrent streams
-• ⟨0.0X⟩s median time-to-first-token
-• 0 engine errors across a ⟨40⟩-minute soak
-• 6 prompts × 3 repeats: byte-identical completions every time, with SHA-256
-  receipts on every response — that's the "certus" part
+Qwen3-0.6B-Instruct, three-way, same box, same suite, zero-error runs:
+• Decode:  vLLM 112 tok/s | Certus 89 tok/s | SGLang 62 tok/s
+• 8-stream aggregate: vLLM 933 | Certus 780 | SGLang 443 tok/s
+• TTFT: 0.02–0.05s across the board
+
+Qwen3-4B-Instruct bf16: Certus 20.7 tok/s single-stream under production
+bot-load — while vLLM's graph-mode boot (3–5 min cold) got OOM-killed 0/24
+attempts on the same shared box. Certus booted every single time: 5.8s.
+
+Stability: 1,012 prompts / 234k tokens in a 40-minute soak, zero unexpected
+failures, block pool fully reclaimed. Determinism: 6 prompts × 3 repeats
+byte-identical with SHA-256 receipts on every response — that's the
+"certus" part.
 
 And the correctness story I'm actually most proud of: when Certus disagrees
 with HuggingFace greedy decode, I can show HF's own top-2 logit margin at the

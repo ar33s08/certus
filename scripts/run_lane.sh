@@ -9,10 +9,11 @@ SUITE=$HOME/certus/bench/suite-v2.jsonl
 mkdir -p "$RESULTS"
 
 LBL=${LBL_PREFIX:-$LANE}
+MODEL=${MODEL_OVERRIDE:-}
 case "$LANE" in
-  certus) PORT=18400; MODEL=certus ;;
-  vllm)   PORT=18401; MODEL=qwen3-4b ;;
-  sglang) PORT=18402; MODEL=/models/qwen3-4b-instruct ;;
+  certus) PORT=18400; MODEL=${MODEL:-certus} ;;
+  vllm)   PORT=18401; MODEL=${MODEL:-qwen3-4b} ;;
+  sglang) PORT=18402; MODEL=${MODEL:-${MODEL_PATH:-/models/qwen3-4b-instruct}} ;;
 esac
 
 lane_up() {

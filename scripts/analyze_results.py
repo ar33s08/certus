@@ -55,13 +55,17 @@ def main():
              "median over all successful requests._\n"]
 
     # headline table
-    hdr = ["Engine", "tok/s c=1", "tok/s c=8 (median/req)",
+    hdr = ["Engine", "Model", "tok/s c=1", "tok/s c=8 (median/req)",
            "agg tok/s c=8", "TTFT c=1 (s)", "TTFT c=8 p95 (s)", "errors"]
     lines.append("| " + " | ".join(hdr) + " |")
     lines.append("|" + "---|" * len(hdr))
     order = [n for n in ("certus-c1", "vllm-c1", "sglang-c1")
              if (n, "c1") in lanes or n in lanes]
-    lanes_sorted = names
+    order_map = {"certus-06b": 0, "vllm-06b": 1, "sglang-06b": 2,
+                 "certus": 3, "vllm-eager": 4, "sglang": 5}
+    lanes_sorted = [n for n in sorted(names, key=lambda n: (order_map.get(n, 9), n))
+                    if (lanes.get((n, "c1"), (None,))[0] or {}).get("aggregate", {}).get("decode_tps")
+                    or (lanes.get((n, "c8"), (None,))[0] or {}).get("aggregate", {}).get("decode_tps")]
     for name in lanes_sorted:
         d1, _ = lanes.get((name, "c1"), (None, 0))
         d8, _ = lanes.get((name, "c8"), (None, 0))
@@ -70,6 +74,7 @@ def main():
         errs = (len(d1["errors"]) if d1 else 0) + (len(d8["errors"]) if d8 else 0)
         lines.append("| " + " | ".join([
             name,
+            "0.6B" if name.endswith("-06b") else "4B",
             cell(d1, "decode_tps", "median") if d1 else "—",
             cell(d8, "decode_tps", "median") if d8 else "—",
             str(d8["aggregate_tokens_per_s_total"]) if d8 else "—",
