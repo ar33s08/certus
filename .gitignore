@@ -7,3 +7,5 @@ logs/
 results/
 .DS_Store
 scripts/dev/
+results_local/
+drafts/
