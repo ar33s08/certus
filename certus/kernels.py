@@ -70,6 +70,115 @@ def _paged_decode_attn_kernel(
     tl.store(o_ptrs, acc.to(Out.dtype.element_ty))
 
 
+# ---------------------------------------------------------------------------
+# Fused per-layer pointwise kernels. Decode at n=1 on GB10 is kernel-LATENCY
+# bound (~1200 tiny kernels/step), so every pointwise chain must be ONE launch.
+# Numerics mirror the eager torch ops exactly: fp32 math, bf16 round at the
+# same points torch rounds (after norm-cast, before weight-mul; silu before u-mul).
+# ---------------------------------------------------------------------------
+
+@triton.jit
+def _add_rmsnorm_kernel(X, R, W, OUT, RES, n_cols, eps, BLOCK_N: tl.constexpr):
+    row = tl.program_id(0)
+    cols = tl.arange(0, BLOCK_N)
+    mask = cols < n_cols
+    base = row * n_cols
+    x = tl.load(X + base + cols, mask=mask, other=0.0).to(tl.float32)
+    r = tl.load(R + base + cols, mask=mask, other=0.0).to(tl.float32)
+    h = x + r
+    tl.store(RES + base + cols, h.to(RES.dtype.element_ty), mask=mask)
+    var = tl.sum(h * h, 0) / n_cols
+    inv = tl.rsqrt(var + eps)
+    hn = (h * inv).to(tl.bfloat16).to(tl.float32)      # torch: (xf*inv).to(dt)
+    w = tl.load(W + cols, mask=mask, other=0.0).to(tl.float32)
+    tl.store(OUT + base + cols, (hn * w).to(OUT.dtype.element_ty), mask=mask)
+
+
+@triton.jit
+def _qk_norm_rope_kernel(Q, KIN, KCACHE, INV_FREQ, POS, IDX, QW, KW,
+                         eps,
+                         q_row_stride, k_row_stride, kc_row_stride,
+                         NQ: tl.constexpr, NKV: tl.constexpr,
+                         HD: tl.constexpr, HALF: tl.constexpr):
+    row = tl.program_id(0)
+    head = tl.program_id(1)
+    offs = tl.arange(0, HD)
+    if head < NQ:
+        src = Q + row * q_row_stride + head * HD
+        dst = src
+        w_ptr = QW
+    else:
+        idx = tl.load(IDX + row)
+        src = KIN + row * k_row_stride + (head - NQ) * HD
+        dst = KCACHE + idx * kc_row_stride + (head - NQ) * HD
+        w_ptr = KW
+
+    x = tl.load(src + offs).to(tl.float32)
+    var = tl.sum(x * x, 0) / HD
+    inv = tl.rsqrt(var + eps)
+    xn = (x * inv).to(tl.bfloat16).to(tl.float32)
+    w = tl.load(w_ptr + offs).to(tl.float32)
+    xn = (xn * w).to(tl.bfloat16).to(tl.float32)
+
+    # rope: partner dim mirrored across the halves, cos/sin at offs % HALF
+    part = tl.where(offs < HALF, offs + HALF, offs - HALF)
+    xp = tl.load(src + part).to(tl.float32)
+    wp = tl.load(w_ptr + part).to(tl.float32)
+    xn_part = ((xp * inv).to(tl.bfloat16).to(tl.float32) * wp).to(tl.bfloat16).to(tl.float32)
+
+    pos = tl.load(POS + row).to(tl.float32)
+    invf = tl.load(INV_FREQ + offs % HALF)
+    ang = pos * invf
+    c = tl.cos(ang)
+    s = tl.sin(ang)
+    sign = tl.where(offs < HALF, -1.0, 1.0)
+    out = xn * c + sign * xn_part * s
+    tl.store(dst + offs, out.to(tl.bfloat16))
+
+
+@triton.jit
+def _silu_mul_kernel(GU, OUT, inter, BLOCK_N: tl.constexpr):
+    row = tl.program_id(0)
+    offs = tl.arange(0, BLOCK_N)
+    mask = offs < inter
+    g = tl.load(GU + row * 2 * inter + offs, mask=mask, other=0.0).to(tl.float32)
+    u = tl.load(GU + row * 2 * inter + inter + offs, mask=mask, other=0.0).to(tl.float32)
+    sil = (g / (1.0 + tl.exp(-g))).to(tl.bfloat16).to(tl.float32)  # torch silu rounds bf16
+    tl.store(OUT + row * inter + offs, (sil * u).to(OUT.dtype.element_ty), mask=mask)
+
+
+def add_rmsnorm(x: torch.Tensor, res: torch.Tensor, w: torch.Tensor,
+                eps: float) -> torch.Tensor:
+    rows, n_cols = x.shape
+    out = torch.empty_like(x)
+    _add_rmsnorm_kernel[(rows,)](x, res, w, out, res, n_cols, eps,
+                                 BLOCK_N=triton.next_power_of_2(n_cols),
+                                 num_warps=8 if n_cols >= 2048 else 4)
+    return out
+
+
+def qk_norm_rope(q, k, k_cache_flat, qw, kw, inv_freq, pos, idx, eps,
+                 kv_cache_row_stride):
+    """q: view [n, NQ, HD] (row stride = qkv row stride); k: [n, NKV, HD].
+    Norms+ropes q in place; norms+ropes k and writes it straight into
+    k_cache_flat rows given by idx (skips the dead k buffer entirely)."""
+    n, nq, hd = q.shape
+    nkv = k.shape[1]
+    _qk_norm_rope_kernel[(n, nq + nkv)](
+        q, k, k_cache_flat, inv_freq, pos, idx, qw, kw, eps,
+        q.stride(0), k.stride(0), kv_cache_row_stride,
+        NQ=nq, NKV=nkv, HD=hd, HALF=hd // 2, num_warps=1)
+
+
+def silu_mul(gu: torch.Tensor, inter: int) -> torch.Tensor:
+    rows = gu.shape[0]
+    out = torch.empty((rows, inter), dtype=gu.dtype, device=gu.device)
+    _silu_mul_kernel[(rows,)](gu, out, inter,
+                              BLOCK_N=triton.next_power_of_2(inter),
+                              num_warps=8)
+    return out
+
+
 def paged_decode_attention(
     q: torch.Tensor,        # [B, num_q_heads, HD] bf16 (contiguous heads dim)
     k_cache: torch.Tensor,  # [num_blocks, BS, num_kv_heads, HD]

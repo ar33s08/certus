@@ -16,7 +16,8 @@ import torch
 import torch.nn.functional as F
 
 from .config import EngineConfig, ModelConfig
-from .kernels import paged_decode_attention
+from .kernels import (add_rmsnorm, paged_decode_attention, qk_norm_rope,
+                      silu_mul)
 
 try:
     from safetensors import safe_open
@@ -244,38 +245,35 @@ class CertusModel:
         bt = self.block_table[sl]
         idx = self._kv_flat_idx(bt, pos, bs)
 
-        cos, sin = self._rope_cs(pos)
         h = F.embedding(tok, self.embed)
+        res = torch.zeros_like(h)          # graph-pool allocation, stable addr
+        eps = mc.rms_norm_eps
+        inter = mc.intermediate_size
 
         for li, lay in enumerate(self.layers):
-            k_flat_l = self.k_cache[li].view(-1, kvh * hd)
             v_flat_l = self.v_cache[li].view(-1, kvh * hd)
-            r = h
-            x = _rmsnorm(h, lay["in_ln"], mc.rms_norm_eps)
+            x = add_rmsnorm(h, res, lay["in_ln"], eps)
             qkv = lay["qkv"](x)
             q = qkv[:, : self.qd].view(n, mc.num_attention_heads, hd)
             k = qkv[:, self.qd: self.qd + self.kd].view(n, kvh, hd)
             v = qkv[:, self.qd + self.kd:].view(n, kvh, hd)
-            q = _rmsnorm(q, lay["q_norm"], mc.rms_norm_eps)
-            k = _rmsnorm(k, lay["k_norm"], mc.rms_norm_eps)
-            q = self._apply_rope(q, cos, sin)
-            k = self._apply_rope(k, cos, sin)
-            k_flat_l.index_copy_(0, idx, k.reshape(n, kvh * hd))
+            qk_norm_rope(q, k, self.k_cache[li].view(-1, kvh * hd),
+                         lay["q_norm"], lay["k_norm"], self.inv_freq,
+                         pos, idx, eps, kvh * hd)
             v_flat_l.index_copy_(0, idx, v.reshape(n, kvh * hd))
 
             att = torch.empty_like(q)
             paged_decode_attention(q, self.k_cache[li], self.v_cache[li],
                                    bt, lens, att)
-            h = r + lay["o"](att.reshape(n, self.qd))
-            r = h
-            x = _rmsnorm(h, lay["post_ln"], mc.rms_norm_eps)
+            h = lay["o"](att.reshape(n, self.qd))
+            x = add_rmsnorm(h, res, lay["post_ln"], eps)
             gu = lay["gate_up"](x)
-            g, u = gu.chunk(2, dim=-1)
-            h = r + lay["down"](F.silu(g) * u)
+            m = silu_mul(gu, inter)
+            h = lay["down"](m)
             if debug_cb is not None:
                 debug_cb(li, h, att)
 
-        h = _rmsnorm(h, self.P["final_norm"], mc.rms_norm_eps)
+        h = add_rmsnorm(h, res, self.P["final_norm"], eps)
         logits = self.P["lm"](h)                    # [n, vocab]
         if logits_buf is not None:
             logits_buf[:n].copy_(logits)
