@@ -85,11 +85,12 @@ def _add_rmsnorm_kernel(X, R, W, OUT, RES, n_cols, eps, BLOCK_N: tl.constexpr):
     base = row * n_cols
     x = tl.load(X + base + cols, mask=mask, other=0.0).to(tl.float32)
     r = tl.load(R + base + cols, mask=mask, other=0.0).to(tl.float32)
-    h = x + r
-    tl.store(RES + base + cols, h.to(RES.dtype.element_ty), mask=mask)
-    var = tl.sum(h * h, 0) / n_cols
+    h = (x + r).to(RES.dtype.element_ty)   # eager: r + x produces a bf16 h
+    h_used = h.to(tl.float32)              # ...and the norm reads that bf16 h
+    tl.store(RES + base + cols, h, mask=mask)
+    var = tl.sum(h_used * h_used, 0) / n_cols
     inv = tl.rsqrt(var + eps)
-    hn = (h * inv).to(tl.bfloat16).to(tl.float32)      # torch: (xf*inv).to(dt)
+    hn = (h_used * inv).to(tl.bfloat16).to(tl.float32)      # torch: (xf*inv).to(dt)
     w = tl.load(W + cols, mask=mask, other=0.0).to(tl.float32)
     tl.store(OUT + base + cols, (hn * w).to(OUT.dtype.element_ty), mask=mask)
 
